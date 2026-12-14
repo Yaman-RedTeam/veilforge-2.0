@@ -225,7 +225,7 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 **Follow the author for red team walkthroughs, tool releases, and CTF write-ups:**
 
 [![GitHub](https://img.shields.io/badge/GitHub-YAMAN--REDTEAM-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Yaman-RedTeam)
-[![YouTube](https://img.shields.io/badge/YouTube-%40YAMAN.OFFSEC-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@YAMAN.OFFSEC)
+[![YouTube](https://img.shields.io/badge/YouTube-%40YamanRedTeam-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@YamanRedTeam)
 [![Instagram](https://img.shields.io/badge/Instagram-%40YAMAN.REDTEAM-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/yaman.redteam)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-YAMAN--REDTEAM-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/yaman-redteam)
 
