@@ -1,0 +1,5 @@
+PySide6-Essentials==6.12.1
+pillow==13.0.0
+numpy==2.5.5
+cryptography==51.0.1
+jpeglib==1.0.2

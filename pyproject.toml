@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veilforge"
+version = "2.0.0"
+description = "Steganography and image forensics for Windows. Developed by YAMAN.REDTEAM."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "YAMAN.REDTEAM" }]
+requires-python = ">=3.12"
+dependencies = [
+    "PySide6-Essentials>=6.8",
+    "pillow>=11",
+    "numpy>=2",
+    "cryptography>=44",
+    "jpeglib>=1.0.2",
+]
+
+[tool.setuptools.package-data]
+veilforge = ["ui/assets/*.png"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
