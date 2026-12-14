@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- Hide whole files (documents, photos, audio, video or any other) as well as text: inside the
+  pixels for small files, or attached to the image file for large ones, up to 200 MB.
+- Recovered files are saved only when asked, with cleaned-up names and a warning for types that
+  can run code.
+- Position selection is faster and uses much less memory for large content.
+
 ## 2.0.0
 
 First release of VEILFORGE 2.0, developed by YAMAN.REDTEAM.

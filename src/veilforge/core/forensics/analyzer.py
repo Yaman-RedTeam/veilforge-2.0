@@ -290,20 +290,24 @@ def verify_payload(result: AnalysisResult, password: str) -> Finding | None:
     A finding means the message is there for certain: the payload is authenticated. None means
     either that there is no such message or that the password is wrong; the two look the same.
     """
-    from ..stego import extract
+    from ..stego import reveal
 
     if hashlib.sha256(result.path.read_bytes()).hexdigest() != result.sha256:
         raise ImageError("The file has changed since it was analysed. Analyse it again.")
     try:
-        message = extract(result.path, password)
+        secret = reveal(result.path, password)
     except ExtractionError:
         return None
+    if secret.text is None:
+        what, size = "file", len(secret.data)
+    else:
+        what, size = "text message", len(secret.text.encode("utf-8"))
     return Finding(
         VERIFIED_TITLE, Severity.HIGH, Confidence.CONFIRMED,
-        f"The password opened an authenticated AES-256-GCM payload of {len(message.encode('utf-8')):,} bytes.",
-        "A message hidden with VEILFORGE 2.0 is in this file. Its text is not shown or saved here.",
+        f"The password opened an authenticated AES-256-GCM payload: a {what} of {size:,} bytes.",
+        "Content hidden with VEILFORGE 2.0 is in this file. It is not shown or saved here.",
         hidden_data=CONFIRMED,
     )
 
 
-VERIFIED_TITLE = "VEILFORGE hidden message verified"
+VERIFIED_TITLE = "VEILFORGE hidden content verified"

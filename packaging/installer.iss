@@ -1,6 +1,6 @@
 ; Inno Setup 6 script. Built by packaging\build.ps1.
 #define AppName "VEILFORGE 2.0"
-#define AppVersion "2.0.0"
+#define AppVersion "2.1.0"
 #define AppPublisher "YAMAN.REDTEAM"
 
 [Setup]

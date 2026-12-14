@@ -12,7 +12,7 @@ from PIL import Image
 from . import __version__
 from .core.forensics import analyze
 from .core.reports import write_report
-from .core.stego import embed, extract
+from .core.stego import embed, embed_file, extract, reveal
 from .resources import read_notice
 from .ui.art import Hero
 from .ui.main_window import NAVIGATION, MainWindow
@@ -44,6 +44,15 @@ def run(output: str) -> int:
                 assert extract(target, "self-test-password") == "self-test ✓"
 
             check(f"hide and extract {suffix}", round_trip)
+        for attach, name in ((False, "hide a file in pixels"), (True, "attach a file")):
+
+            def file_trip(attach=attach):
+                secret, target = folder / "secret.bin", folder / "with-file.png"
+                secret.write_bytes(bytes(range(256)) * 4)
+                embed_file(folder / "in.png", target, secret, "self-test-password", attach=attach)
+                assert reveal(target, "self-test-password").data == secret.read_bytes()
+
+            check(name, file_trip)
         for fmt in ("json", "html", "pdf"):
 
             def report(fmt=fmt):

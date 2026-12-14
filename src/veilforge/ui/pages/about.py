@@ -39,7 +39,7 @@ class AboutPage(Page):
         texts = column(
             label("VEILFORGE 2.0", "pageTitle"), brand,
             label(f"Version {__version__} · MIT License", "mono"),
-            label("Hide encrypted messages in images, recover them, and examine images for signs of hidden data.",
+            label("Hide encrypted messages and files in images, recover them, and examine images for hidden data.",
                   "muted", wrap=True),
             spacing=4,
         )
@@ -59,9 +59,10 @@ class AboutPage(Page):
 
         limits_card, layout = card("Know the limits", "warning")
         layout.addWidget(label(
-            "• Hidden messages are lost if the image is resized, re-compressed, edited or uploaded to most "
-            "social media.\n\n"
-            "• Encryption protects the content of a message. It does not guarantee nobody can detect that "
+            "• Hidden messages and files are lost if the image is resized, re-compressed, edited or uploaded "
+            "to most social media.\n\n"
+            "• A file attached to the image, rather than hidden in its pixels, is easy to detect.\n\n"
+            "• Encryption protects the content. It does not guarantee nobody can detect that "
             "something is hidden.\n\n"
             "• Forensic results are heuristics. A small payload in a photograph, including VEILFORGE's own, "
             "usually goes undetected unless you verify it with its password.\n\n"
@@ -73,7 +74,8 @@ class AboutPage(Page):
             "KEY         Argon2id, 64 MiB, random salt\n"
             "ENCRYPTION  AES-256-GCM, tamper evident\n"
             "PNG/BMP/TIFF  keyed LSB matching\n"
-            "JPEG        keyed DCT coefficients, no recompression",
+            "JPEG        keyed DCT coefficients, no recompression\n"
+            "LARGE FILE  appended after the image, encrypted",
             "keyValue", wrap=True,
         ))
         self.body.addWidget(Columns(column(limits_card), column(how_card), (3, 2)), 1)

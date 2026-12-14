@@ -5,7 +5,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $python = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $python)) { throw 'Create .venv and install requirements-dev.txt first (see README).' }
-$version = '2.0.0'
+$version = '2.1.0'
 
 function Invoke-Step([string]$name, [scriptblock]$command) {
     Write-Host "== $name"

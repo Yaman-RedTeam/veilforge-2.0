@@ -1,5 +1,6 @@
 """Drive the real widgets: every button is clicked and its effect checked."""
 
+import os
 import sys
 import time
 
@@ -295,3 +296,60 @@ def test_risk_indicator_for_an_image_made_by_hide_message(window, make_image, tm
     click(extract.extract_button)
     wait(lambda: not extract.running)
     assert extract.output.toPlainText() == "meet at 9"
+
+
+@pytest.mark.parametrize("attach", [False, True])
+def test_hide_and_recover_a_file(window, make_image, tmp_path, monkeypatch, attach):
+    secret = tmp_path / "voice note.mp3"
+    secret.write_bytes(bytes(range(256)) * (8 if not attach else 2000) + b"end")
+    hide = window.pages["hide"]
+    window.navigate("hide")
+    hide.load(str(make_image("cover.png")))
+    click(hide.file_mode)
+    assert "Choose a file" in hide.hint.text() and not hide.hide_button.isEnabled()
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (str(secret), ""))
+    click(hide.secret_drop.browse_button)
+    hide.password.edit.setText(PASSWORD)
+    hide.confirm.edit.setText(PASSWORD)
+    if attach:
+        click(hide.attach_method)
+        assert "anyone inspecting the file can tell" in hide.method_note.text()
+    assert hide.hide_button.isEnabled(), hide.hint.text()
+    answer_save(monkeypatch, tmp_path / "carrier")
+    click(hide.hide_button)
+    wait(lambda: not hide.running)
+    assert hide.notice.kind == ("warning" if attach else "success"), hide.notice.text()
+    assert hide.secret is None and hide.password.text() == ""
+    assert all("voice note" not in text for _, text in window.state.activity)
+
+    page = window.pages["extract"]
+    window.navigate("extract")
+    page.load(str(tmp_path / "carrier.png"))
+    page.password.edit.setText(PASSWORD)
+    click(page.extract_button)
+    wait(lambda: not page.running)
+    assert "voice note.mp3" in page.output.toPlainText() and "Audio" in page.output.toPlainText()
+    assert page.save_button.text() == "Save file…" and not page.copy_button.isEnabled()
+    assert not (tmp_path / "saved.mp3").exists()  # nothing is written until asked
+    answer_save(monkeypatch, tmp_path / "saved.mp3")
+    click(page.save_button)
+    assert (tmp_path / "saved.mp3").read_bytes() == secret.read_bytes()
+    click(page.clear_button)
+    assert page.found is None and page.save_button.text() == "Save as text…"
+
+
+def test_a_file_too_big_for_the_pixels_is_offered_attachment(window, make_image, tmp_path):
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(os.urandom(200_000))
+    hide = window.pages["hide"]
+    window.navigate("hide")
+    hide.load(str(make_image("cover.png")))
+    click(hide.file_mode)
+    hide.load_secret(str(video))
+    hide.password.edit.setText(PASSWORD)
+    hide.confirm.edit.setText(PASSWORD)
+    assert not hide.hide_button.isEnabled() and "Attach to the image file" in hide.hint.text()
+    click(hide.attach_method)
+    assert hide.hide_button.isEnabled()
+    click(hide.text_mode)
+    assert hide.content.currentIndex() == 0 and "Type a message" in hide.hint.text()

@@ -3,7 +3,7 @@
 **Steganography and image forensics for Windows.**
 **DEVELOPED BY YAMAN.REDTEAM**
 
-Hide encrypted text inside images, recover it, and examine images for signs of hidden data.
+Hide encrypted text and files inside images, recover them, and examine images for signs of hidden data.
 Everything runs on your computer; the app makes no network connections.
 
 ![Dashboard](docs/screenshots/dashboard.png)
@@ -11,6 +11,7 @@ Everything runs on your computer; the app makes no network connections.
 ## Features
 
 - **Hide and extract messages** in PNG, BMP, TIFF and JPEG, protected by a password.
+- **Hide files** too: documents, photos, audio, video or anything else.
 - **Image forensics:** SHA-256, entropy, bit planes, colour channels, metadata and GPS, file
   structure, appended or embedded files, and statistical steganalysis.
 - **Reports** in PDF, HTML and JSON, with optional redaction of identifying details.
@@ -27,20 +28,20 @@ Download from this repository's **Releases** page. Python is not needed.
 
 | File | Use |
 |---|---|
-| `VeilForge-2.0.0-Setup-x64.exe` | Installer (no administrator rights needed) |
-| `VeilForge-2.0.0-Portable-x64.zip` | Unzip anywhere and run `VeilForge\VeilForge.exe` |
+| `VeilForge-2.1.0-Setup-x64.exe` | Installer (no administrator rights needed) |
+| `VeilForge-2.1.0-Portable-x64.zip` | Unzip anywhere and run `VeilForge\VeilForge.exe` |
 | `SHA256SUMS.txt` | Checksums for both downloads |
 
 **Windows will warn you.** The builds are not code-signed, so SmartScreen shows "Windows protected
 your PC". Check the download first, then choose **More info → Run anyway**:
 
 ```powershell
-Get-FileHash .\VeilForge-2.0.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\VeilForge-2.1.0-Setup-x64.exe -Algorithm SHA256
 ```
 
 The result must match the line in `SHA256SUMS.txt`.
 
-**Requirements:** 64-bit Windows 11, or Windows 10 version 1809 or later. Version 2.0.0 has been
+**Requirements:** 64-bit Windows 11, or Windows 10 version 1809 or later. Version 2.1.0 has been
 tested on Windows 11 only.
 
 The portable version keeps its settings in `%LOCALAPPDATA%\VeilForge2`, the same place as the
@@ -51,19 +52,29 @@ installed one.
 **Hide a message:** open *Hide Message*, choose an image, type the text, enter a password of at
 least 8 characters twice, and save the new image. The original is not changed.
 
-**Extract it:** open *Extract Message*, choose the image and enter the password.
+**Hide a file:** in *Hide Message*, switch to *File*, choose the file, then pick how to store it:
+
+| Method | Size | Noticeable? |
+|---|---|---|
+| **Inside the pixels** | Small. A 1920×1080 PNG holds about 380 KB, the same picture as JPEG about 17 KB; 8 MB at most | Harder to notice |
+| **Attach to the image file** | Up to 200 MB, so video fits | Easy: the file grows, and *Image Forensics* reports hidden data |
+
+**Extract it:** open *Extract Message*, choose the image and enter the password. A recovered file is
+only written to disk when you choose *Save file…*, and is never opened for you.
 
 **Examine an image:** open *Image Forensics* and choose a file. *Bit Plane*, *Metadata* and
 *Reports* then work on the same image.
 
 `Ctrl+1` to `Ctrl+9` switch between pages. Animations can be turned off in *Settings*.
 
-Images are limited to 40 megapixels and 256 MB, and messages to 1 MB.
+Images are limited to 40 megapixels and 256 MB, text messages to 1 MB and attached files to 200 MB.
 
 ## Limits you should know
 
-- **The hidden message is fragile.** Resizing, re-compressing, editing, screenshotting or uploading
-  to most social networks and messengers destroys it. Send the file itself, unchanged.
+- **Hidden content is fragile.** Resizing, re-compressing, editing, screenshotting or uploading to
+  most social networks and messengers destroys it. Send the image file itself, unchanged (in a
+  messenger, as a document rather than as a photo).
+- **A recovered file is only as safe as whoever made the image.** Check it before opening it.
 - **Hidden does not mean undetectable.** Encryption protects what a message says. A determined
   analyst may still detect that something is there, particularly with large messages or JPEG.
 - **Forensic results are heuristics.** No result means an image is safe. In particular, a small
@@ -71,7 +82,8 @@ Images are limited to 40 megapixels and 256 MB, and messages to 1 MB.
   password.
 - A wrong password, a damaged image and an image with no message give the same error, on purpose.
 - There is no password recovery.
-- Messages hidden with other tools, or the earlier VEILFORGE, cannot be extracted.
+- Content hidden with other tools, or the earlier VEILFORGE, cannot be extracted.
+- Version 2.0.0 cannot open files hidden by 2.1.0. Text messages work both ways.
 
 ## The risk indicator
 
@@ -93,6 +105,7 @@ photographs it cannot.
 | Encryption | AES-256-GCM, after zlib compression when it helps; any change is detected |
 | PNG, BMP, TIFF | One bit per colour sample (±1), at password-dependent positions; alpha is untouched |
 | JPEG | Least significant bits of DCT coefficients, without recompressing; progressive files are saved as baseline |
+| Large files | The image is left as it is and the encrypted file is appended after it |
 | Safety | At most half of the usable positions are filled; each output is extracted again before it is saved |
 
 There is no plaintext marker. The salt sits at positions that depend only on the image, and

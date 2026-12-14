@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veilforge"
-version = "2.0.0"
+version = "2.1.0"
 description = "Steganography and image forensics for Windows. Developed by YAMAN.REDTEAM."
 readme = "README.md"
 license = "MIT"

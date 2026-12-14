@@ -97,9 +97,9 @@ class ForensicsPage(AnalysisPage):
 
         verify_card, inner = card("Verify a VEILFORGE message", "shield")
         inner.addWidget(label(
-            "A small encrypted message cannot be found by statistics alone. If you have its password, "
-            "this confirms it is there. The message is not displayed.", "muted", wrap=True))
-        self.password = PasswordField("Password of the hidden message")
+            "A small encrypted message or file cannot be found by statistics alone. If you have its password, "
+            "this confirms it is there. Its content is not displayed.", "muted", wrap=True))
+        self.password = PasswordField("Password of the hidden content")
         self.password.changed.connect(self._update_verify)
         self.password.edit.returnPressed.connect(self.verify)
         inner.addWidget(self.password)
@@ -161,7 +161,7 @@ class ForensicsPage(AnalysisPage):
             self.verify_status.hide()
         if any(f.title == VERIFIED_TITLE for f in result.findings):
             self.verify_status.show_message(
-                "Verified: this file holds a VEILFORGE message. Open Extract Message to read it.", "success")
+                "Verified: this file holds VEILFORGE content. Open Extract Message to recover it.", "success")
         self._update_verify()
         self.format.set_value(f"{result.format} {result.mode}")
         self.dimensions.set_value(f"{result.width}×{result.height}")
@@ -236,7 +236,7 @@ class ForensicsPage(AnalysisPage):
                 return  # another image was analysed meanwhile
             if finding is None:
                 self.verify_status.show_message(
-                    "Not confirmed: there is no VEILFORGE message here, or the password is wrong.", "warning")
+                    "Not confirmed: there is no VEILFORGE content here, or the password is wrong.", "warning")
                 return
             self.password.clear()
             self.state.confirm_payload(finding)
